@@ -100,12 +100,13 @@ assign m_axis_tlast = last_regs[PIPELINE_LENGTH-1];
 assign m_axis_tuser = user_regs[PIPELINE_LENGTH-1];
 assign m_axis_tkeep = keep_regs[PIPELINE_LENGTH-1];
 
-assign s_axis_tready = m_axis_tready;
-
 integer i;
 
 reg start_packet_reg = 1'b0;
 reg stall_reg = 1'b0;
+wire start_packet_int = DELAY ? start_packet_reg : start_packet;
+
+assign s_axis_tready = m_axis_tready && !stall_reg && !start_packet_int;
 
 always @(posedge clk) begin
     if (rst) begin
@@ -122,7 +123,7 @@ always @(posedge clk) begin
     end else begin
         start_packet_reg <= start_packet;
 
-        if (DELAY ? start_packet_reg : start_packet) begin
+        if (start_packet_int) begin
             stall_reg <= 1'b0;
             if (LITTLE_ENDIAN) begin
                 for (i = 0; i < PIPELINE_LENGTH; i = i + 1) begin
