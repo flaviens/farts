@@ -1,0 +1,16 @@
+IVERILOG ?= iverilog
+VVP ?= vvp
+
+BUILD_DIR := sim_build
+TESTBENCH := axis_prepend_backpressure_tb
+
+.PHONY: all clean
+all: $(BUILD_DIR)/$(TESTBENCH)
+	$(VVP) $<
+
+$(BUILD_DIR)/$(TESTBENCH): $(TESTBENCH).sv ../../rtl/axis_prepend.v
+	mkdir -p $(BUILD_DIR)
+	$(IVERILOG) -g2012 -s $(TESTBENCH) -o $@ $^
+
+clean:
+	rm -rf $(BUILD_DIR) axis_prepend_backpressure.vcd

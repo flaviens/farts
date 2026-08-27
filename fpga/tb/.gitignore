@@ -1,6 +1,7 @@
 */iverilog_dump.v
 */\.fuse*
 */*.fst
+*/*.vcd
 */__pycache__
 */sim_build
 */results.xml
